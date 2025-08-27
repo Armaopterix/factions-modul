@@ -12,8 +12,6 @@
  * ------------------------------------------------------------------------------------------------- */
 
 const MODULE_ID = "factions-rep";
-window.FR_DEBUG = true; // set false to silence logs
-const frlog = (...a)=>{ if (window.FR_DEBUG) console.debug(`[${MODULE_ID}]`, ...a); };
 
 // ---- Compatibility Layer (V2 wenn vorhanden, sonst V1) ------------------------------------------
 const AppV2     = foundry?.applications?.api?.ApplicationV2     ?? Application;
@@ -131,15 +129,15 @@ class FactionsManager extends FormAppV2 {
 
     const clean = facs
       .filter(f=>f?.name?.trim?.())
-      .slice(0,10)
+      .slice(0,20)
       .map(f=>({
         id: f.id || (f.name?.toLowerCase?.().replace(/\s+/g,"-") || rid()),
         name: f.name,
         value: clamp(Number(f.value ?? 0), -2500, 2500),
         color: f.color || "#3b82f6",
         icon: f.icon || "fa-solid fa-flag",
-        desc: (f.desc || "").substring(0,500),
-        abbr: String(f.abbr||"").substring(0,5)
+        desc: (f.desc || "").substring(0,2000),
+        abbr: String(f.abbr || "").substring(0,5)
       }));
 
     await saveFactions(clean);
@@ -165,8 +163,8 @@ class FactionsManager extends FormAppV2 {
 
     $html.find(".add-faction").on("click", async ()=>{
       const facs = getFactions();
-      if (facs.length >= 10) return ui.notifications?.warn("Maximum 10 factions allowed.");
-      facs.push({ id: rid(), name: "", value: 0, color: "#3b82f6", icon: "fa-solid fa-flag", desc: "" });
+      if (facs.length >= 20) return ui.notifications?.warn("Maximum 20 factions allowed.");
+      facs.push({ id: rid(), name: "", value: 0, color: "#3b82f6", icon: "fa-solid fa-flag", desc: "", abbr: "" });
       await saveFactions(facs);
       this.render(true);
     });
@@ -285,12 +283,12 @@ class FactionsDock extends AppV2 {
       let iconHtml = "";
       if (f.icon?.match?.(/\.(png|jpg|jpeg|webp|gif)$/i)) iconHtml = `<img src="${f.icon}" class="fr-icon">`;
       else iconHtml = `<i class="${f.icon||"fa-solid fa-flag"}"></i>`;
-            return `
+      return `
       <div class="fr-row" data-id="${f.id}">
         ${iconHtml}
         <div class="fr-name">
           <a class="fr-link" data-fid="${f.id}">${f.name}</a>
-          <div class="fr-abbr">${(f.abbr||"")}</div>
+          ${(f.abbr?`<div class='fr-abbr'>${f.abbr}</div>`:``)}
         </div>
         <div class="fr-bar" data-label="${label}" data-value="${f.value}" data-color="${color}">
           <div class="fr-markers"></div>
@@ -355,47 +353,24 @@ class FactionsDock extends AppV2 {
 // ------------------------------------------------------------------------------------------------
 // TokenConfig & ActorSheet — Faction Dropdown
 // ------------------------------------------------------------------------------------------------
-
-
 function injectTokenFactionField(app, html/*, data*/){
   try{
     const facs = getFactions();
-    frlog("renderTokenConfig: factions", facs);
     const tokenDoc = app.object;
     const current = tokenDoc.getFlag(MODULE_ID,"factionId") ?? tokenDoc.actor?.getFlag(MODULE_ID,"factionId") ?? "";
     const options = facs.map(f=> `<option value="${f.id}" ${current===f.id?"selected":""}>${f.name}</option>`).join("");
-
     const $html = html instanceof jQuery ? html : $(html);
-    let $form = $html.find("form");
-    if (!$form.length) $form = $html; // ultimate fallback
-
-    const htmlField = `<div class="form-group fr-faction-field">
+    const identity = $html.find('div[data-tab="identity"]');
+    const container = identity.length ? identity : $html.find("form");
+    const field = $(`<div class="form-group fr-faction-field">
       <label>Faction</label>
       <select name="flags.${MODULE_ID}.factionId">
         <option value="">— None —</option>${options}
       </select>
-    </div>`;
-
-    // Prefer after 'disposition', but fallback to end of form
-    let placed = false;
-    try{
-      const $disp = $html.find('select[name="disposition"], select[name$="disposition"]').first();
-      if ($disp.length){
-        const $grp = $disp.closest(".form-group");
-        if ($grp.length){ $grp.after(htmlField); placed = true; }
-      }
-    }catch(_) {}
-    if (!placed) $form.append(htmlField);
-
-    const $select = $html.find(`select[name="flags.${MODULE_ID}.factionId"]`).first();
-    frlog("injectTokenFactionField -> select found?", !!$select.length, "current:", current);
-    $select.on("change", async (ev)=>{
-      const val = ev.currentTarget.value || null;
-      try{
-        frlog("set token flag factionId =", val);
-        await tokenDoc.setFlag(MODULE_ID, "factionId", val);
-      }catch(e){ console.error(`${MODULE_ID} | set token faction flag`, e); }
-    });
+    </div>`);
+    const dispGroup = container.find('select[name="disposition"]').closest('.form-group');
+    if (dispGroup.length) dispGroup.after(field);
+    else container.append(field);
   }catch(e){ console.error(`${MODULE_ID} | injectTokenFactionField`, e); }
 }
 
@@ -414,6 +389,7 @@ function injectActorFactionField(app, html/*, data*/){
     if (target) target.prepend(field);
   }catch(e){ console.error(`${MODULE_ID} | injectActorFactionField`, e); }
 }
+
 
 // ------------------------------------------------------------------------------------------------
 // Hooks: init / ready / renders
@@ -455,7 +431,7 @@ Hooks.once("init", ()=>{
       const idx = facs.findIndex(x=>x.id===f.id);
       if (idx>=0) facs[idx]=f;
       else {
-        if (facs.length>=10) return ui.notifications?.error("Maximum 10 factions allowed");
+        if (facs.length>=20) return ui.notifications?.error("Maximum 20 factions allowed");
         facs.push(f);
       }
       await saveFactions(facs);
@@ -475,7 +451,7 @@ Hooks.once("init", ()=>{
 
 Hooks.once("ready", ()=>{
   const facs = getFactions();
-  if (facs.length>10) saveFactions(facs.slice(0,10));
+  if (facs.length>10) saveFactions(facs.slice(0,20));
 
   // Dock
   FactionsDock.ensure();
@@ -491,6 +467,4 @@ Hooks.once("ready", ()=>{
   Hooks.on("renderTokenConfig", injectTokenFactionField);
   Hooks.on("renderActorSheet",  injectActorFactionField);
 
-  // Token label draw/refresh
-// removed updateToken hook
 });

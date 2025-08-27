@@ -9,7 +9,7 @@
       <input type="text" name="factions.{{@index}}.icon" placeholder="Icon class or image path" value="{{this.icon}}">
       <button type="button" class="file-picker" data-type="image" data-target="factions.{{@index}}.icon">🖼️</button>
       <input type="number" name="factions.{{@index}}.value" min="-2500" max="2500" step="1" value="{{this.value}}">
-      <textarea name="factions.{{@index}}.desc" maxlength="500" placeholder="Description (max. 500 characters)">{{this.desc}}</textarea>
+      <textarea name="factions.{{@index}}.desc" maxlength="2000" placeholder="Description (max. 2000 characters)">{{this.desc}}</textarea>
       <button type="button" class="delete-faction" data-index="{{@index}}">❌ Delete</button>
     </div>
     {{/each}}

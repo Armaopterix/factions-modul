@@ -32,6 +32,6 @@
 .fr-faction-field select { width: 100%; }
 
 
-/* Name + Abbr stack */
+/* Abbreviation under name */
 .fr-name{display:flex;flex-direction:column;line-height:1.05;}
 .fr-abbr{font-size:11px;opacity:.8;color:#ddd;margin-top:2px;}
