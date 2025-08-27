@@ -1,0 +1,37 @@
+.factions-dock {
+  position: fixed;
+  top: 60px;
+  right: 8px;
+  width: 380px;
+  background: rgba(0,0,0,0.55);
+  padding: 10px;
+  border-radius: 10px;
+  z-index: 60;
+  cursor: move;
+}
+.fr-row { display: grid; grid-template-columns: auto 1fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; color: white; cursor: default; }
+.fr-icon { width: 20px; height: 20px; margin-right: 4px; object-fit: cover; }
+.fr-link { color: #ffd966; cursor: pointer; text-decoration: underline; }
+.fr-val { width: 52px; text-align: right; display: inline-block; }
+.fr-bar { position: relative; width: 100%; height: 16px; background: rgba(255,255,255,0.1); border-radius: 8px; overflow: hidden; border: 2px solid rgba(255,255,255,0.25); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.35); }
+.fr-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: #22c55e; transition: width .2s ease; }
+.fr-markers { position: absolute; inset: 0; }
+.fr-marker { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,0.35); transform: translateX(-1px); }
+.fr-tooltip { position: fixed; pointer-events: none; display: none; background: rgba(0,0,0,0.9); color: #fff; padding: 6px 8px; border-radius: 6px; font-size: 12px; z-index: 1000; box-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+.fr-tooltip[data-standing="hostile"] { background: #7f1d1d; }
+.fr-tooltip[data-standing="unfriendly"] { background: #7a341e; }
+.fr-tooltip[data-standing="neutral"] { background: #374151; }
+.fr-tooltip[data-standing="good"] { background: #065f46; }
+.fr-tooltip[data-standing="friendly"] { background: #14532d; }
+.factions-form { display: grid; gap: 12px; min-height: 768px; }
+.faction-row { display: grid; grid-template-columns: 1fr 1fr 0.6fr 1fr auto 0.7fr; grid-template-rows: auto auto; gap: 8px; align-items: center; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 6px; }
+.faction-row input, .faction-row textarea { width: 100%; }
+.faction-row textarea { grid-column: 1 / span 6; resize: vertical; min-height: 56px; }
+.factions-footer { display: flex; gap: 10px; justify-content: flex-end; }
+.fr-faction-field label { font-weight: 700; }
+.fr-faction-field select { width: 100%; }
+
+
+/* Name + Abbr stack */
+.fr-name{display:flex;flex-direction:column;line-height:1.05;}
+.fr-abbr{font-size:11px;opacity:.8;color:#ddd;margin-top:2px;}

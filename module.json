@@ -1,0 +1,13 @@
+{
+  "id": "factions-rep",
+  "title": "Faction Reputation (Standalone)",
+  "description": "Faction Reputation with draggable dock, hover tooltips, threshold markers, token faction labels (positionable), and Token Config + Actor sheet integration.",
+  "version": "0.4",
+  "authors": [{ "name": "Opterix (Martin J." }],
+  "url": "",
+  "license": "Custom",
+  "compatibility": { "minimum": "12", "verified": "13" },
+  "esmodules": ["scripts/factions.js"],
+  "styles": ["styles/factions.css"],
+  "templates": ["templates/factions-manager.html"]
+}
